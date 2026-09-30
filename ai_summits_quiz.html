@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How well do you know the AI Summits?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Karla:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#071D49; --blue:#0857C3; --coral:#EC9982;
+  --ink:#18181A; --slate:#8F99AD; --mist:#E6E3DD; --muted:#5C6678;
+  --paper:#FDFCFA; --tint:#F5F2ED;
+  --grade-f-bg:#E3F3EC; --grade-f-tx:#157A4F; --grade-f-dot:#1E9E6A;
+  --grade-p-bg:#F7EDD9; --grade-p-tx:#875C12; --grade-p-dot:#D99A2E;
+  --on-navy-body:#C9D2E6; --on-navy-label:#9DBEFF;
+  --body:'Karla',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --r-card:18px; --r-chip:14px; --r-pill:999px;
+  --col:760px;
+  --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;}
+html,body{height:100%;margin:0;}
+html{background:var(--paper);-webkit-text-size-adjust:100%;}
+body{font-family:var(--body);font-size:18px;line-height:1.6;color:var(--ink);background:var(--paper);
+  -webkit-tap-highlight-color:transparent;}
+button,input,textarea{font:inherit;color:inherit;}
+button{touch-action:manipulation;-webkit-user-select:none;user-select:none;cursor:pointer;}
+[hidden]{display:none!important;}
+:focus-visible{outline:2.5px solid var(--blue);outline-offset:3px;}
+.screen--navy :focus-visible,.result-card :focus-visible{outline-color:var(--coral);}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+
+#app{min-height:100%;}
+.screen{min-height:100vh;min-height:100dvh;padding-top:var(--safe-t);padding-bottom:var(--safe-b);}
+.wrap{max-width:var(--col);margin-inline:auto;padding-inline:28px;}
+
+/* Labels: sentence case, coral triad */
+.eyebrow{font-size:.9rem;font-weight:600;color:var(--blue);margin:0 0 14px;display:flex;align-items:center;}
+.eyebrow::before{content:"";flex:0 0 22px;height:4px;margin-right:9px;
+  background-image:repeating-linear-gradient(to right,var(--coral) 0 4px,transparent 4px 9px);}
+.screen--navy .eyebrow{color:var(--on-navy-body);}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:58px;padding:0 32px;
+  border-radius:var(--r-pill);border:0;font-weight:600;font-size:1.08rem;
+  transition:background-color .2s ease,transform .12s ease;}
+.btn:active{transform:scale(.98);}
+.btn--coral{background:var(--coral);color:var(--navy);}
+.btn--primary{background:var(--navy);color:#fff;}
+.btn--primary:active{background:var(--blue);}
+.btn--ghost{background:transparent;color:var(--navy);border:1.5px solid var(--navy);}
+.btn-row{margin-top:28px;}
+
+/* ---------- Start ---------- */
+.screen--navy{background:var(--navy);color:#fff;position:relative;overflow:hidden;display:flex;flex-direction:column;}
+.start-inner{flex:1;display:flex;flex-direction:column;justify-content:center;padding-block:64px;position:relative;z-index:1;width:100%;}
+.start h1{font-size:clamp(2.5rem,6.4vw,4.2rem);line-height:1.06;font-weight:700;letter-spacing:-.025em;margin:0 0 22px;max-width:14ch;}
+.start h1 .accent{color:var(--coral);}
+.standfirst{font-size:1.22rem;line-height:1.55;color:var(--on-navy-body);max-width:34ch;margin:0 0 36px;}
+.start-note{font-size:.95rem;color:var(--on-navy-body);margin:16px 0 0;}
+.start-foot{position:relative;z-index:1;font-size:.9rem;color:var(--on-navy-body);padding:0 28px 28px;max-width:var(--col);margin-inline:auto;width:100%;}
+.pattern{position:absolute;right:-40px;bottom:-40px;width:min(62vw,520px);opacity:.09;pointer-events:none;
+  -webkit-mask-image:linear-gradient(135deg,transparent 15%,#000 75%);mask-image:linear-gradient(135deg,transparent 15%,#000 75%);}
+
+/* ---------- Quiz bar ---------- */
+.quizbar{position:sticky;top:0;z-index:5;padding-top:var(--safe-t);background:rgba(253,252,250,.9);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--mist);}
+#screen-quiz{padding-top:0;}
+.quizbar-inner{display:flex;align-items:center;gap:20px;min-height:64px;}
+.brand{font-weight:700;color:var(--navy);white-space:nowrap;}
+.trail{display:flex;align-items:center;gap:6px;flex:1;justify-content:center;}
+.trail span{width:14px;height:14px;border-radius:3px;background:var(--mist);transition:background-color .3s ease,box-shadow .2s ease;}
+.trail span.stage-start{margin-left:10px;}
+.trail span:first-child{margin-left:0;}
+.trail span.is-current{background:var(--paper);box-shadow:inset 0 0 0 2px var(--blue);}
+.trail span.is-right{background:var(--grade-f-dot);}
+.trail span.is-wrong{background:var(--grade-p-dot);}
+.count{font-size:.95rem;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;}
+
+/* ---------- Question ---------- */
+.q-body{padding-block:44px 64px;}
+.q-text{font-size:clamp(1.5rem,3.1vw,2rem);line-height:1.3;font-weight:600;letter-spacing:-.01em;color:var(--navy);margin:0;}
+.q-text:focus{outline:none;}
+.hint{color:var(--muted);margin:10px 0 0;}
+.options{display:grid;gap:12px;margin-top:28px;}
+.options--tf{grid-template-columns:1fr 1fr;}
+.opt{display:flex;align-items:center;gap:16px;width:100%;min-height:66px;padding:14px 20px;text-align:left;
+  background:#fff;border:1.5px solid var(--mist);border-radius:var(--r-chip);font-size:1.12rem;font-weight:500;color:var(--ink);
+  transition:border-color .2s ease,background-color .2s ease,opacity .2s ease;}
+.options--tf .opt{justify-content:center;text-align:center;font-weight:600;font-size:1.2rem;min-height:76px;}
+.opt-mark{flex:0 0 34px;height:34px;border-radius:50%;background:var(--tint);color:var(--navy);
+  display:flex;align-items:center;justify-content:center;font-weight:600;font-size:.95rem;}
+.opt--multi .opt-mark{border-radius:8px;background:#fff;border:1.5px solid var(--slate);flex-basis:28px;height:28px;}
+.opt--multi[aria-pressed="true"]{border-color:var(--blue);background:rgba(8,87,195,.06);}
+.opt--multi[aria-pressed="true"] .opt-mark{background:var(--blue);border-color:var(--blue);}
+.opt--multi[aria-pressed="true"] .opt-mark::after{content:"";width:12px;height:7px;border-left:2.5px solid #fff;border-bottom:2.5px solid #fff;transform:translateY(-2px) rotate(-45deg);}
+.opt-label{flex:1;}
+.opt-tag{font-size:.85rem;font-weight:600;white-space:nowrap;}
+.options--tf .opt-tag{display:block;}
+.options--tf .opt{flex-direction:column;gap:2px;}
+.opt:disabled{cursor:default;opacity:.55;}
+.opt.is-correct,.opt.is-wrong{opacity:1;}
+.opt.is-correct{border-color:var(--grade-f-dot);background:var(--grade-f-bg);}
+.opt.is-correct .opt-tag{color:var(--grade-f-tx);}
+.opt.is-correct .opt-mark{background:var(--grade-f-dot);color:#fff;border-color:var(--grade-f-dot);}
+.opt--multi.is-correct[aria-pressed="false"] .opt-mark{background:#fff;border-color:var(--grade-f-dot);}
+.opt.is-wrong{border-color:var(--grade-p-dot);background:var(--grade-p-bg);}
+.opt.is-wrong .opt-tag{color:var(--grade-p-tx);}
+.opt.is-wrong .opt-mark{background:var(--grade-p-dot);color:#fff;border-color:var(--grade-p-dot);}
+
+.feedback{margin-top:26px;padding:20px 24px;border-radius:var(--r-card);background:var(--tint);border-left:4px solid var(--grade-f-dot);
+  animation:reveal .28s ease-out;}
+.feedback.is-wrong{border-left-color:var(--grade-p-dot);}
+.feedback:focus{outline:none;}
+.verdict{margin:0 0 6px;font-weight:700;font-size:1.1rem;color:var(--grade-f-tx);}
+.feedback.is-wrong .verdict{color:var(--grade-p-tx);}
+.explain{margin:0;}
+.note{margin:10px 0 0;font-size:.92rem;font-style:italic;color:var(--muted);}
+@keyframes reveal{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+
+/* ---------- Results ---------- */
+.page{padding-block:48px 72px;}
+.result-card{background:var(--navy);color:#fff;border-radius:var(--r-card);padding:34px 32px 30px;}
+.result-card .eyebrow{color:var(--on-navy-body);}
+.score{display:flex;align-items:baseline;gap:12px;margin:0 0 6px;}
+.score-num{font-size:clamp(3.5rem,10vw,6rem);line-height:1;font-weight:700;letter-spacing:-.025em;font-variant-numeric:tabular-nums;}
+.score-of{font-size:1.25rem;color:var(--on-navy-body);}
+.tier-name{font-size:clamp(1.6rem,3.4vw,2.2rem);font-weight:700;letter-spacing:-.01em;color:var(--coral);margin:4px 0 10px;}
+.tier-msg{color:var(--on-navy-body);font-size:1.12rem;margin:0;max-width:52ch;}
+.ladder{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:26px;padding:0;list-style:none;}
+.ladder li{border-top:4px solid rgba(255,255,255,.16);padding-top:8px;font-size:.85rem;color:var(--on-navy-body);line-height:1.35;}
+.ladder li b{display:block;font-weight:600;}
+.ladder li.is-you{border-top-color:var(--coral);color:#fff;}
+
+.block{margin-top:40px;}
+fieldset{border:0;margin:0;padding:0;min-width:0;}
+legend,.block-title{font-size:clamp(1.3rem,2.6vw,1.6rem);font-weight:600;letter-spacing:-.01em;color:var(--navy);line-height:1.3;padding:0;margin:0 0 8px;}
+.lede{margin:0 0 20px;color:var(--ink);}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:440px;}
+.choice{position:relative;display:flex;align-items:center;gap:12px;min-height:60px;padding:0 20px;border:1.5px solid var(--mist);
+  border-radius:var(--r-chip);background:#fff;font-weight:600;font-size:1.1rem;cursor:pointer;transition:border-color .2s ease,background-color .2s ease;}
+.choice input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;}
+.dot{flex:0 0 24px;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--slate);background:#fff;transition:all .15s ease;}
+.choice.is-checked{border-color:var(--blue);background:rgba(8,87,195,.06);color:var(--blue);}
+.choice.is-checked .dot{border-color:var(--blue);background:var(--blue);box-shadow:inset 0 0 0 5px #fff;}
+.choice input:focus-visible ~ .dot{outline:2.5px solid var(--blue);outline-offset:3px;}
+
+.field{margin-top:22px;}
+.field label{display:block;font-weight:600;margin-bottom:8px;}
+.field input,.field textarea{width:100%;font-size:18px;border:1.5px solid var(--mist);border-radius:12px;background:#fff;padding:14px 16px;}
+.field input{min-height:58px;}
+.field textarea{min-height:170px;resize:vertical;line-height:1.5;}
+.field input:focus,.field textarea:focus{border-color:var(--blue);outline:none;box-shadow:0 0 0 3px rgba(8,87,195,.15);}
+.fine{font-size:.92rem;color:var(--muted);margin:10px 0 0;}
+.error{font-size:.98rem;font-weight:600;color:var(--grade-p-tx);margin:12px 0 0;}
+
+.overview{background:var(--tint);border-left:3px solid var(--coral);border-radius:var(--r-card);padding:22px 24px;margin:0 0 36px;}
+.overview h2{margin:0 0 8px;font-size:1.3rem;color:var(--navy);font-weight:700;letter-spacing:-.01em;}
+.overview p{margin:0;}
+
+.thanks h2{font-size:clamp(2rem,4.6vw,3rem);line-height:1.1;font-weight:700;letter-spacing:-.025em;color:var(--navy);margin:0 0 14px;}
+.thanks p{font-size:1.15rem;max-width:46ch;margin:0;}
+
+@media (max-width:640px){
+  .brand{display:none;}
+  .trail{justify-content:flex-start;}
+  .trail span{width:11px;height:11px;}
+  .options--tf{grid-template-columns:1fr;}
+  .ladder{grid-template-columns:1fr 1fr;}
+}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.001ms!important;animation-iteration-count:1!important;
+  transition-duration:.001ms!important;scroll-behavior:auto!important;}}
+</style>
+</head>
+<body>
+<main id="app">
+
+  <!-- Start -->
+  <section id="screen-start" class="screen screen--navy start" aria-labelledby="start-title">
+    <div class="wrap start-inner">
+      <p class="eyebrow">AI Summits in the Public Interest</p>
+      <h1 id="start-title">How well do you know the AI <span class="accent">Summits</span>?</h1>
+      <p class="standfirst">Ten questions on the AI Summit Series and the commitments made there. They start easy and get harder as you go.</p>
+      <div><button type="button" class="btn btn--coral" id="start-btn">Start quiz</button></div>
+      <p class="start-note">Takes about three minutes.</p>
+    </div>
+    <p class="start-foot">A Partnership on AI project</p>
+    <svg class="pattern" viewBox="0 0 240 240" aria-hidden="true" focusable="false">
+      <defs><pattern id="sq" width="20" height="20" patternUnits="userSpaceOnUse"><rect x="4" y="4" width="10" height="10" fill="#fff"/></pattern></defs>
+      <rect width="240" height="240" fill="url(#sq)"/>
+    </svg>
+  </section>
+
+  <!-- Quiz -->
+  <section id="screen-quiz" class="screen" hidden aria-labelledby="q-text">
+    <header class="quizbar">
+      <div class="wrap quizbar-inner">
+        <span class="brand">AI Summits quiz</span>
+        <div class="trail" id="trail" aria-hidden="true"></div>
+        <span class="count" id="q-count"></span>
+      </div>
+    </header>
+    <div class="wrap q-body">
+      <p class="eyebrow" id="q-stage"></p>
+      <h2 class="q-text" id="q-text" tabindex="-1"></h2>
+      <p class="hint" id="q-hint" hidden>Select all that apply, then check your answer.</p>
+      <div class="options" id="q-options" role="group" aria-labelledby="q-text"></div>
+      <div class="btn-row" id="check-row" hidden><button type="button" class="btn btn--primary" id="check-btn" disabled>Check answer</button></div>
+      <div class="feedback" id="q-feedback" tabindex="-1" aria-live="polite" hidden>
+        <p class="verdict" id="q-verdict"></p>
+        <p class="explain" id="q-explain"></p>
+        <p class="note" id="q-note" hidden></p>
+      </div>
+      <div class="btn-row" id="next-row" hidden><button type="button" class="btn btn--primary" id="next-btn">Next question</button></div>
+    </div>
+  </section>
+
+  <!-- Results + email -->
+  <section id="screen-results" class="screen" hidden aria-labelledby="tier-name">
+    <div class="wrap page">
+      <div class="result-card">
+        <p class="eyebrow">Your score</p>
+        <p class="score"><span class="score-num" id="score-num">0</span><span class="score-of">out of 10</span></p>
+        <h2 class="tier-name" id="tier-name" tabindex="-1"></h2>
+        <p class="tier-msg" id="tier-msg"></p>
+        <ol class="ladder" id="ladder" aria-label="Score levels"></ol>
+      </div>
+
+      <div class="block">
+        <fieldset>
+          <legend>Would you like to be involved in this work?</legend>
+          <p class="lede">Share your email and we'll invite you to upcoming discussions on the AI Summits and their commitments.</p>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="share" value="yes"><span class="dot" aria-hidden="true"></span><span>Yes</span></label>
+            <label class="choice"><input type="radio" name="share" value="no"><span class="dot" aria-hidden="true"></span><span>No</span></label>
+          </div>
+        </fieldset>
+        <div class="field" id="email-field" hidden>
+          <label for="email">Email address</label>
+          <input id="email" type="email" inputmode="email" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="name@organization.org">
+          <p class="fine">We'll only use your email to contact you about this project.</p>
+        </div>
+        <p class="error" id="share-error" role="alert" hidden></p>
+        <div class="btn-row"><button type="button" class="btn btn--primary" id="to-feedback">Continue</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Feedback -->
+  <section id="screen-feedback" class="screen" hidden aria-labelledby="feedback-legend">
+    <div class="wrap page">
+      <div class="overview">
+        <h2>About our work</h2>
+        <p>AI Summits in the Public Interest is building an index of the commitments made at each AI Summit, tracking what has been delivered so future hosts can write clearer, more effective commitments. We're consulting widely ahead of the Geneva AI Summit in 2027.</p>
+      </div>
+      <fieldset>
+        <legend id="feedback-legend">Would you like to give feedback on our work now?</legend>
+        <div class="choices" style="margin-top:14px">
+          <label class="choice"><input type="radio" name="give" value="yes"><span class="dot" aria-hidden="true"></span><span>Yes</span></label>
+          <label class="choice"><input type="radio" name="give" value="no"><span class="dot" aria-hidden="true"></span><span>No</span></label>
+        </div>
+      </fieldset>
+      <div class="field" id="feedback-field" hidden>
+        <label for="feedback">Your feedback</label>
+        <textarea id="feedback" autocomplete="off" placeholder="What should we know as we develop the index?"></textarea>
+      </div>
+      <p class="error" id="give-error" role="alert" hidden></p>
+      <div class="btn-row"><button type="button" class="btn btn--primary" id="finish-btn">Finish</button></div>
+    </div>
+  </section>
+
+  <!-- Thanks -->
+  <section id="screen-thanks" class="screen" hidden aria-labelledby="thanks-title">
+    <div class="wrap page thanks">
+      <p class="eyebrow">All done</p>
+      <h2 id="thanks-title" tabindex="-1">Thanks for taking part</h2>
+      <p id="thanks-msg"></p>
+      <div class="btn-row"><button type="button" class="btn btn--ghost" id="restart-btn">Start again</button></div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ------------------------------------------------------------------
+     Settings
+     ------------------------------------------------------------------ */
+  // Returns to the start screen (and clears everything) after this much
+  // inactivity, so a shared iPad is ready for the next person. 0 = off.
+  var IDLE_RESET_MS = 180000;
+
+  /* ------------------------------------------------------------------
+     Questions. Figures in Q7 to Q10 come from the commitments explorer
+     (initial review, not yet verified).
+     ------------------------------------------------------------------ */
+  var QUESTIONS = [
+    { stage:"Warm-up", type:"tf",
+      text:"There have been four AI Summits, held across two continents.",
+      options:["True","False"], answer:0,
+      explain:"There have been four Summits, taking place in the UK, South Korea, France and India: two in Europe and two in Asia." },
+
+    { stage:"Warm-up", type:"multi",
+      text:"The Summits have each had a different name, showcasing the focus for that edition. Which of these words have been used in an official Summit title?",
+      options:["Action","Accountability","Impact","Safety","Security"], answers:[0,2,3],
+      explain:"The first Summit was titled the \u2018AI Safety Summit\u2019, with a focus on frontier safety commitments that continued in South Korea. France then focused on \u2018Action\u2019, before India focused on \u2018Impact\u2019." },
+
+    { stage:"Warm-up", type:"mc",
+      text:"Which city will host the next AI Summit, in 2027?",
+      options:["Geneva","Tokyo","Nairobi","Washington, D.C."], answer:0,
+      explain:"Switzerland will host the fifth AI Summit in Geneva in 2027, bringing the series to a city that is home to many international organizations." },
+
+    { stage:"Warm-up", type:"mc",
+      text:"Where was the first AI Summit held, in November 2023?",
+      options:["Lancaster House","Bletchley Park","Chequers","The Royal Society"], answer:1,
+      explain:"The first Summit met at Bletchley Park, home of Britain\u2019s Second World War codebreakers. It produced the Bletchley Declaration, a shared statement on the risks and opportunities of frontier AI." },
+
+    { stage:"Getting harder", type:"tf",
+      text:"Commitments made at the AI Summits are legally binding.",
+      options:["True","False"], answer:1,
+      explain:"Summit commitments are voluntary. They carry political and reputational weight rather than legal force, although some ideas first agreed at Summits have since found their way into regulation." },
+
+    { stage:"Getting harder", type:"mc",
+      text:"Who signs Summit commitments?",
+      options:["Only national governments","Only AI companies","Governments, companies and other organizations","Only G7 members"], answer:2,
+      explain:"Signatories vary by document. Seoul\u2019s Frontier AI Safety Commitments were signed by 20 companies, while India\u2019s Charter for the Democratic Diffusion of AI was signed by 20 countries alongside the World Bank, the Asian Development Bank and two philanthropic foundations." },
+
+    { stage:"Expert round", type:"mc",
+      text:"We\u2019ve indexed over 100 commitments across the four Summits. Which Summit produced the most?",
+      options:["UK (Bletchley Park)","South Korea (Seoul)","France (Paris)","India (New Delhi)"], answer:3,
+      explain:"On our first review, India\u2019s AI Impact Summit produced more than 10 documents, with more commitments in them than the other Summits combined." },
+
+    { stage:"Expert round", type:"mc",
+      text:"At Seoul in 2024, AI companies signed the Frontier AI Safety Commitments. What did they promise to publish before the next Summit in France?",
+      options:["A safety framework focused on severe risks","An environmental impact report for each model","The data used to train their models","An independent audit of their largest model"], answer:0,
+      explain:"Signatories committed to publish a safety framework setting out how they would assess severe risks, define thresholds they would treat as intolerable, and respond if those thresholds were reached. It\u2019s one of the few Summit commitments with a clear deliverable and a deadline." },
+
+    { stage:"Expert round", type:"mc",
+      text:"Many commitments \u2018encourage\u2019, \u2018explore\u2019 or \u2018work towards\u2019 something, with no clear deliverable. Roughly what share of Summit commitments are aspirational like this?",
+      options:["About 1 in 10","About 1 in 4","Almost half","Nearly all"], answer:2,
+      explain:"48% of commitments are aspirational, and only 20% name a specific output. The share varies by Summit: 66% of India\u2019s commitments are aspirational.",
+      note:"This is based on an initial review that has yet to be verified." },
+
+    { stage:"Expert round", type:"mc",
+      text:"How many Summit commitments are highly verifiable, meaning there\u2019s a clear way to check whether they were delivered?",
+      options:["About 1 in 2","About 1 in 4","About 1 in 8","About 1 in 20"], answer:2,
+      explain:"Only 13% of commitments are rated highly verifiable, and 48% can\u2019t be verified at all. Closing that gap is what AI Summits in the Public Interest is working on.",
+      note:"This is based on an initial review that has yet to be verified." }
+  ];
+
+  var TIERS = [
+    { min:0, max:2,  name:"Summit Newbie",
+      msg:"It\u2019s hard to keep up with how these Summits keep changing. Want to share your thoughts on how we can make them more consistent?" },
+    { min:3, max:5,  name:"Summit Observer",
+      msg:"You\u2019ve got the big picture, and the detail is genuinely hard to track. That\u2019s exactly what we\u2019re working on. Want to help us make the commitments easier to follow?" },
+    { min:6, max:8,  name:"Summit Delegate",
+      msg:"You clearly follow the Summits closely. We\u2019d value your view on how commitments are written and tracked ahead of Geneva 2027." },
+    { min:9, max:10, name:"Summit Sherpa",
+      msg:"You know the Summits as well as the sherpas who negotiate them. Help us make sure the next round of commitments leads to real follow-through." }
+  ];
+
+  var RIGHT = ["That\u2019s right.","Correct.","Spot on.","Well done."];
+  var WRONG = ["Not quite.","Not this time.","Not this one."];
+  var LETTERS = ["A","B","C","D","E"];
+
+  /* ------------------------------------------------------------------ */
+  var $ = function(id){ return document.getElementById(id); };
+  var screens = ["screen-start","screen-quiz","screen-results","screen-feedback","screen-thanks"];
+  var state;
+
+  function freshState(){ return { i:0, score:0, results:[], selected:[], answered:false }; }
+
+  function show(id, focusEl){
+    screens.forEach(function(s){ $(s).hidden = (s !== id); });
+    window.scrollTo(0,0);
+    if(focusEl){ try{ focusEl.focus({preventScroll:true}); }catch(e){ focusEl.focus(); } }
+  }
+
+  /* ---------- Trail ---------- */
+  function buildTrail(){
+    var t = $("trail"); t.innerHTML = "";
+    QUESTIONS.forEach(function(q, idx){
+      var s = document.createElement("span");
+      if(idx > 0 && QUESTIONS[idx-1].stage !== q.stage) s.className = "stage-start";
+      t.appendChild(s);
+    });
+  }
+  function updateTrail(){
+    var dots = $("trail").children;
+    for(var k=0;k<dots.length;k++){
+      var d = dots[k];
+      d.classList.remove("is-current","is-right","is-wrong");
+      if(state.results[k] === true) d.classList.add("is-right");
+      else if(state.results[k] === false) d.classList.add("is-wrong");
+      else if(k === state.i) d.classList.add("is-current");
+    }
+  }
+
+  /* ---------- Questions ---------- */
+  function renderQuestion(){
+    var q = QUESTIONS[state.i];
+    state.selected = []; state.answered = false;
+    $("q-stage").textContent = q.stage;
+    $("q-count").textContent = "Question " + (state.i+1) + " of " + QUESTIONS.length;
+    $("q-text").textContent = q.text;
+    $("q-hint").hidden = q.type !== "multi";
+    $("check-row").hidden = q.type !== "multi";
+    $("check-btn").disabled = true;
+    $("q-feedback").hidden = true;
+    $("next-row").hidden = true;
+    $("next-btn").textContent = (state.i === QUESTIONS.length-1) ? "See my results" : "Next question";
+
+    var box = $("q-options");
+    box.innerHTML = "";
+    box.className = "options" + (q.type === "tf" ? " options--tf" : "");
+    q.options.forEach(function(label, idx){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "opt" + (q.type === "multi" ? " opt--multi" : "");
+      b.dataset.idx = idx;
+      if(q.type === "multi") b.setAttribute("aria-pressed","false");
+      var html = "";
+      if(q.type === "mc") html += '<span class="opt-mark" aria-hidden="true">' + LETTERS[idx] + '</span>';
+      if(q.type === "multi") html += '<span class="opt-mark" aria-hidden="true"></span>';
+      html += '<span class="opt-label"></span><span class="opt-tag"></span>';
+      b.innerHTML = html;
+      b.querySelector(".opt-label").textContent = label;
+      b.addEventListener("click", onOption);
+      box.appendChild(b);
+    });
+    updateTrail();
+  }
+
+  function onOption(e){
+    if(state.answered) return;
+    var q = QUESTIONS[state.i];
+    var idx = Number(e.currentTarget.dataset.idx);
+    if(q.type === "multi"){
+      var pos = state.selected.indexOf(idx);
+      if(pos === -1) state.selected.push(idx); else state.selected.splice(pos,1);
+      e.currentTarget.setAttribute("aria-pressed", pos === -1 ? "true" : "false");
+      $("check-btn").disabled = state.selected.length === 0;
+    } else {
+      state.selected = [idx];
+      reveal(idx === q.answer);
+    }
+  }
+
+  function checkMulti(){
+    var q = QUESTIONS[state.i];
+    var sel = state.selected.slice().sort().join(",");
+    var ans = q.answers.slice().sort().join(",");
+    reveal(sel === ans);
+  }
+
+  function reveal(correct){
+    var q = QUESTIONS[state.i];
+    state.answered = true;
+    state.results[state.i] = correct;
+    if(correct) state.score++;
+
+    var correctSet = q.type === "multi" ? q.answers : [q.answer];
+    Array.prototype.forEach.call($("q-options").children, function(b){
+      var idx = Number(b.dataset.idx);
+      var isCorrect = correctSet.indexOf(idx) !== -1;
+      var wasPicked = state.selected.indexOf(idx) !== -1;
+      b.disabled = true;
+      var tag = b.querySelector(".opt-tag");
+      if(isCorrect){ b.classList.add("is-correct"); tag.textContent = wasPicked ? "Your answer, correct" : "Correct answer"; }
+      else if(wasPicked){ b.classList.add("is-wrong"); tag.textContent = "Your answer"; }
+    });
+
+    $("check-row").hidden = true;
+    var fb = $("q-feedback");
+    fb.classList.toggle("is-wrong", !correct);
+    $("q-verdict").textContent = correct ? RIGHT[state.i % RIGHT.length] : WRONG[state.i % WRONG.length];
+    $("q-explain").textContent = q.explain;
+    $("q-note").textContent = q.note || "";
+    $("q-note").hidden = !q.note;
+    fb.hidden = false;
+    $("next-row").hidden = false;
+    updateTrail();
+
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    try{ fb.focus({preventScroll:true}); }catch(e){}
+    $("next-row").scrollIntoView({behavior: reduce ? "auto" : "smooth", block:"nearest"});
+  }
+
+  function next(){
+    if(state.i < QUESTIONS.length-1){
+      state.i++;
+      renderQuestion();
+      window.scrollTo(0,0);
+      try{ $("q-text").focus({preventScroll:true}); }catch(e){}
+    } else {
+      renderResults();
+    }
+  }
+
+  /* ---------- Results ---------- */
+  function tierFor(score){
+    for(var k=0;k<TIERS.length;k++){ if(score >= TIERS[k].min && score <= TIERS[k].max) return TIERS[k]; }
+    return TIERS[0];
+  }
+  function renderResults(){
+    var t = tierFor(state.score);
+    $("score-num").textContent = state.score;
+    $("tier-name").textContent = t.name;
+    $("tier-msg").textContent = t.msg;
+    var lad = $("ladder"); lad.innerHTML = "";
+    TIERS.forEach(function(x){
+      var li = document.createElement("li");
+      if(x === t){ li.className = "is-you"; li.setAttribute("aria-current","true"); }
+      li.innerHTML = "<b></b><span></span>";
+      li.querySelector("b").textContent = x.name.replace("Summit ","");
+      li.querySelector("span").textContent = x.min + "\u2013" + x.max;
+      lad.appendChild(li);
+    });
+    show("screen-results", $("tier-name"));
+  }
+
+  function radioValue(name){
+    var r = document.querySelector('input[name="' + name + '"]:checked');
+    return r ? r.value : null;
+  }
+  function syncChoices(name){
+    Array.prototype.forEach.call(document.querySelectorAll('input[name="' + name + '"]'), function(r){
+      r.parentNode.classList.toggle("is-checked", r.checked);
+    });
+  }
+  function showError(id, msg){ var el = $(id); el.textContent = msg; el.hidden = !msg; }
+
+  function toFeedback(){
+    var share = radioValue("share");
+    if(!share){ showError("share-error","Choose Yes or No to continue."); return; }
+    if(share === "yes"){
+      var v = $("email").value.trim();
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){
+        showError("share-error","Enter an email address like name@organization.org, or choose No.");
+        $("email").focus(); return;
+      }
+    }
+    showError("share-error","");
+    show("screen-feedback", $("feedback-legend"));
+  }
+
+  function finish(){
+    var give = radioValue("give");
+    if(!give){ showError("give-error","Choose Yes or No to finish."); return; }
+    var text = $("feedback").value.trim();
+    if(give === "yes" && !text){
+      showError("give-error","Add your feedback, or choose No to finish without it.");
+      $("feedback").focus(); return;
+    }
+    showError("give-error","");
+
+    var share = radioValue("share") === "yes";
+    var tier = tierFor(state.score);
+    sendResponse({
+      completedAt: new Date().toISOString(),
+      score: state.score,
+      outOf: QUESTIONS.length,
+      tier: tier.name,
+      answers: state.results.slice(),
+      shareEmail: share,
+      email: share ? $("email").value.trim() : null,
+      giveFeedback: give === "yes",
+      feedback: give === "yes" ? text : null
+    });
+
+    // Clear personal details from the page straight away.
+    $("email").value = ""; $("feedback").value = "";
+
+    $("thanks-msg").textContent = share
+      ? "We\u2019ll be in touch about upcoming discussions on the AI Summits and their commitments."
+      : "Thanks for testing your Summit knowledge with us.";
+    show("screen-thanks", $("thanks-title"));
+  }
+
+  /* ------------------------------------------------------------------
+     Hand-off to the host app. Nothing is saved in this page.
+     - iOS (WKWebView): register a script message handler named "paiQuiz".
+     - Any other host: listen for the "paiquiz:submit" event on window.
+     ------------------------------------------------------------------ */
+  function sendResponse(payload){
+    try{
+      if(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.paiQuiz){
+        window.webkit.messageHandlers.paiQuiz.postMessage(payload);
+      }
+    }catch(e){}
+    try{ window.dispatchEvent(new CustomEvent("paiquiz:submit", { detail: payload })); }catch(e){}
+  }
+
+  /* ---------- Reset ---------- */
+  function resetAll(){
+    state = freshState();
+    ["share","give"].forEach(function(n){
+      Array.prototype.forEach.call(document.querySelectorAll('input[name="'+n+'"]'), function(r){ r.checked = false; });
+      syncChoices(n);
+    });
+    $("email").value = ""; $("feedback").value = "";
+    $("email-field").hidden = true; $("feedback-field").hidden = true;
+    showError("share-error",""); showError("give-error","");
+    if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    show("screen-start", $("start-btn"));
+  }
+
+  var idleTimer = null;
+  function bumpIdle(){
+    if(!IDLE_RESET_MS) return;
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(function(){ if($("screen-start").hidden) resetAll(); }, IDLE_RESET_MS);
+  }
+
+  /* ---------- Wire up ---------- */
+  $("start-btn").addEventListener("click", function(){
+    state = freshState();
+    renderQuestion();
+    show("screen-quiz", $("q-text"));
+  });
+  $("check-btn").addEventListener("click", checkMulti);
+  $("next-btn").addEventListener("click", next);
+  $("to-feedback").addEventListener("click", toFeedback);
+  $("finish-btn").addEventListener("click", finish);
+  $("restart-btn").addEventListener("click", resetAll);
+
+  document.querySelectorAll('input[name="share"]').forEach(function(r){
+    r.addEventListener("change", function(){
+      syncChoices("share");
+      $("email-field").hidden = radioValue("share") !== "yes";
+      showError("share-error","");
+    });
+  });
+  document.querySelectorAll('input[name="give"]').forEach(function(r){
+    r.addEventListener("change", function(){
+      syncChoices("give");
+      $("feedback-field").hidden = radioValue("give") !== "yes";
+      showError("give-error","");
+    });
+  });
+  ["pointerdown","keydown","input","touchstart"].forEach(function(ev){
+    document.addEventListener(ev, bumpIdle, { passive:true });
+  });
+
+  buildTrail();
+  state = freshState();
+  bumpIdle();
+})();
+</script>
+</body>
+</html>
